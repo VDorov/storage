@@ -1,0 +1,88 @@
+﻿<Window x:Class="storage.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:storage" d:DataContext="{d:DesignInstance Type=local:MainViewModel}"
+        mc:Ignorable="d"
+        Title="MainWindow" Height="450" Width="800"
+        Loaded="Window_Loaded"
+        >
+    <Window.Resources>
+        <Style TargetType="TextBox">
+            <Setter Property="Margin" Value="8, 4"/>
+        </Style>
+        <Style TargetType="TextBlock">
+            <Setter Property="Margin" Value="8, 4"/>
+        </Style>
+    </Window.Resources>
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <Menu Grid.Row="0"  >
+            <MenuItem Header="Добавить" Command="{Binding AddItem}"/>
+        </Menu>
+        <GroupBox Grid.Row="1" Header="Фильтры" FontWeight="Bold">
+            <StackPanel Orientation="Vertical" Margin="4">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="Поиск: "/>
+                    <TextBox Width="200" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,4,0,0">
+                    <TextBlock Text="Сортировка: "/>
+                    <ComboBox Width="150" 
+                      ItemsSource="{Binding SortOptions}" 
+                      SelectedItem="{Binding SelectedSort}" 
+                      DisplayMemberPath="DisplayName"/>
+
+                    <TextBlock Text="{Binding PageInfo}" VerticalAlignment="Center"  FontWeight="Bold" Margin="10,0"/>
+                </StackPanel>
+            </StackPanel>
+        </GroupBox>
+        <GroupBox Grid.Row="2" Header="Товары">
+            <ListView 
+				x:Name="ItemsListView" 
+				SelectionMode="Single"
+				SelectedItem="{Binding SelectedItem}"
+				ItemsSource="{Binding Items}">
+                <ListView.ContextMenu>
+                    <ContextMenu>
+                        <MenuItem Header="Редактировать"  Command="{Binding EditCommand}" CommandParameter="{Binding RelativeSource={RelativeSource AncestorType=ContextMenu}, Path=PlacementTarget.SelectedItem}"/>
+                        <MenuItem Header="Удалить" Command="{Binding deleteItem}" CommandParameter="{Binding RelativeSource={RelativeSource AncestorType=ContextMenu}, Path=PlacementTarget.SelectedItem}"/>
+                    </ContextMenu>
+                </ListView.ContextMenu>
+                <ListView.View>
+                    <GridView >
+
+                        <GridViewColumn Header="Артикул" Width="120"  DisplayMemberBinding="{Binding Article}"/>
+                        <GridViewColumn Header="Название" Width="120"  DisplayMemberBinding="{Binding Name}"/>
+                        <GridViewColumn Header="Количество" Width="100" DisplayMemberBinding="{Binding Amount}"/>
+                        <GridViewColumn Header="Id поставщика" Width="100" DisplayMemberBinding="{Binding CompanyId}"/>
+                        <GridViewColumn Header="Поставщик" Width="100" DisplayMemberBinding="{Binding CompanyName}"/>
+                        <GridViewColumn Header="Контакт" Width="100" DisplayMemberBinding="{Binding Contacts}"/>
+
+                    </GridView>
+                </ListView.View>
+            </ListView>
+        </GroupBox>
+        <StackPanel Grid.Row="3" Grid.Column="1" Orientation="Horizontal" >
+            <Button Content="Назад" Command="{Binding PrevPageCommand}" IsEnabled="{Binding CanGoPrev}"/>
+            <TextBlock Text="{Binding PageInfo, StringFormat='Страница {0}'}"/>
+            <Button Content="Вперед" Command="{Binding NextPageCommand}" IsEnabled="{Binding CanGoNext}"/>
+
+        </StackPanel>
+        <StackPanel Grid.Row="3" Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Center">
+            <TextBlock Text="Меньше всего на складе: "  />
+            <TextBlock Grid.Column="2"  Text="{Binding MinAmountInfo}" />
+        </StackPanel>
+    </Grid>
+
+
+</Window>
+
+
+
